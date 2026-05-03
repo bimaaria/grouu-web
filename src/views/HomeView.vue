@@ -12,7 +12,7 @@ const { expenses, isLoading, loadError, fetchExpenses, monthTotal } = useExpense
 const now = new Date()
 const period = now.toLocaleDateString('en-US', { month: 'long', year: 'numeric' })
 
-onMounted(fetchExpenses)
+onMounted(() => fetchExpenses({ month: now.getMonth() + 1, year: now.getFullYear() }))
 </script>
 
 <template>
