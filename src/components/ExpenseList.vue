@@ -7,6 +7,7 @@ const props = defineProps<{
   expenses: Expense[]
   isLoading: boolean
   loadError: string | null
+  limit?: number
 }>()
 
 function toISO(raw: string): string {
@@ -19,6 +20,10 @@ function fmtShort(raw: string): string {
   const d = new Date(raw)
   if (isNaN(d.getTime())) return String(raw)
   return d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })
+}
+
+function toTitleCase(str: string): string {
+  return str.replace(/\w\S*/g, w => w.charAt(0).toUpperCase() + w.slice(1).toLowerCase())
 }
 
 function groupLabel(iso: string): string {
@@ -34,8 +39,9 @@ function groupLabel(iso: string): string {
 }
 
 const groupedExpenses = computed(() => {
+  const source = props.limit ? props.expenses.slice(0, props.limit) : props.expenses
   const groups: Record<string, Expense[]> = {}
-  for (const e of props.expenses) {
+  for (const e of source) {
     const k = toISO(e.date)
     ;(groups[k] = groups[k] ?? []).push(e)
   }
@@ -75,7 +81,7 @@ const groupedExpenses = computed(() => {
           <Receipt :size="18" />
         </div>
         <div class="expense-info">
-          <div class="expense-name">{{ expense.expense }}</div>
+          <div class="expense-name">{{ toTitleCase(expense.expense) }}</div>
           <div class="expense-meta">{{ fmtShort(expense.date) }}</div>
         </div>
         <div class="expense-right">

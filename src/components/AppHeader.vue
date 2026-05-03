@@ -1,13 +1,6 @@
-<script setup lang="ts">
-import { User } from 'lucide-vue-next'
-</script>
-
 <template>
   <header class="app-header">
     <span class="wordmark">Grouu</span>
-    <button class="avatar-btn" title="Profile">
-      <User :size="18" />
-    </button>
   </header>
 </template>
 

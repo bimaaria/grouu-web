@@ -27,7 +27,10 @@ onMounted(fetchExpenses)
     </div>
 
     <div class="section-heading">Recent Expenses</div>
-    <ExpenseList :expenses="expenses" :is-loading="isLoading" :load-error="loadError" />
+    <ExpenseList :expenses="expenses" :is-loading="isLoading" :load-error="loadError" :limit="3" />
+    <button v-if="!isLoading && !loadError && expenses.length > 3" class="see-more-btn" @click="router.push('/history')">
+      See more
+    </button>
   </div>
 </template>
 
@@ -80,4 +83,22 @@ onMounted(fetchExpenses)
   margin-bottom: 12px;
   line-height: 1.2;
 }
+
+.see-more-btn {
+  display: block;
+  width: 100%;
+  margin-top: 4px;
+  padding: 12px;
+  background: none;
+  border: 1px solid var(--border);
+  border-radius: var(--r-card);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--primary);
+  cursor: pointer;
+  transition: background 150ms ease;
+}
+
+.see-more-btn:hover,
+.see-more-btn:active { background: var(--surface); }
 </style>

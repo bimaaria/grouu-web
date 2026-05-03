@@ -1,9 +1,17 @@
+<script setup lang="ts">
+import { onMounted } from 'vue'
+import ExpenseList from '../components/ExpenseList.vue'
+import { useExpenses } from '../composables/useExpenses'
+
+const { expenses, isLoading, loadError, fetchExpenses } = useExpenses()
+
+onMounted(fetchExpenses)
+</script>
+
 <template>
   <div class="scroll-body">
-    <div class="blank-page">
-      <h1 class="page-title">History</h1>
-      <p class="page-sub">Coming soon</p>
-    </div>
+    <div class="page-header">All Expenses</div>
+    <ExpenseList :expenses="expenses" :is-loading="isLoading" :load-error="loadError" />
   </div>
 </template>
 
@@ -12,27 +20,15 @@
   flex: 1;
   overflow-y: auto;
   padding: 20px var(--px) calc(var(--nav-h) + 24px);
+  -webkit-overflow-scrolling: touch;
 }
 
-.blank-page {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  min-height: 300px;
-  gap: 8px;
-  color: var(--inactive);
-  text-align: center;
-}
+.scroll-body::-webkit-scrollbar { display: none; }
 
-.page-title {
+.page-header {
   font-size: 20px;
   font-weight: 700;
   color: var(--text);
-}
-
-.page-sub {
-  font-size: 13px;
-  color: var(--text-muted);
+  margin-bottom: 16px;
 }
 </style>
