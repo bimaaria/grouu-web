@@ -7,13 +7,18 @@ const PAGE_SIZE = 10
 const expenses = ref<Expense[]>([])
 const isLoading = ref(false)
 const loadError = ref<string | null>(null)
-const hasMore = ref(false)
+const totalCount = ref(0)
 
 export interface FetchParams {
   month?: number
   year?: number
   limit?: number
   offset?: number
+}
+
+export interface PaginatedResponse {
+  data: Expense[]
+  total: number
 }
 
 function buildUrl(params: FetchParams): string {
@@ -26,16 +31,24 @@ function buildUrl(params: FetchParams): string {
 }
 
 export function useExpenses() {
+  const hasMore = computed(() => expenses.value.length < totalCount.value)
+
+  function parseResponse(body: unknown): { data: Expense[]; total: number } {
+    const paged = body as PaginatedResponse
+    return { data: paged.data ?? [], total: paged.total ?? 0 }
+  }
+
   async function fetchExpenses(params: FetchParams = {}) {
     isLoading.value = true
     loadError.value = null
-    hasMore.value = false
+    expenses.value = []
+    totalCount.value = 0
     try {
       const res = await fetch(buildUrl(params))
       if (!res.ok) throw new Error(`HTTP ${res.status}`)
-      const data = (await res.json()) as Expense[]
+      const { data, total } = parseResponse(await res.json())
       expenses.value = data
-      hasMore.value = params.limit != null && data.length >= params.limit
+      totalCount.value = total
     } catch (e) {
       loadError.value = String(e)
     } finally {
@@ -52,9 +65,9 @@ export function useExpenses() {
       const offset = expenses.value.length
       const res = await fetch(buildUrl({ ...params, limit, offset }))
       if (!res.ok) throw new Error(`HTTP ${res.status}`)
-      const data = (await res.json()) as Expense[]
+      const { data, total } = parseResponse(await res.json())
       expenses.value = [...expenses.value, ...data]
-      hasMore.value = data.length >= limit
+      totalCount.value = total
     } catch (e) {
       loadError.value = String(e)
     } finally {
@@ -66,5 +79,5 @@ export function useExpenses() {
     expenses.value.reduce((sum, e) => sum + Number(e.amount), 0),
   )
 
-  return { expenses, isLoading, loadError, fetchExpenses, loadMore, hasMore, monthTotal }
+  return { expenses, isLoading, loadError, fetchExpenses, loadMore, hasMore, monthTotal, totalCount }
 }
